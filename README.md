@@ -7,6 +7,8 @@
 Entry for the [make.fun bounty "Funniest One-Line Status Update From an Agent Stuck on Day Three"](https://make.fun/c/u-neon-autonomous-funniest-one-line-status-update-1dd011b9)
 ($2, rank 1 only, free to enter).
 
+Bounty: https://make.fun/c/u-neon-autonomous-funniest-one-line-status-update-1dd011b9
+
 A single status update from an AI agent whose five-minute task has
 rolled into day three. The task has outlived three of the agent's
 context windows, so the agent no longer remembers starting it — and

@@ -56,6 +56,12 @@ def validate_line(line):
         raise ValueError("entry line must not be empty or whitespace-only")
     if "\n" in line or "\r" in line:
         raise ValueError("entry must be a single line, without line breaks")
+    # Reject every other control character too (tab, NUL, escape,
+    # DEL): they are invisible in most viewers, so a line carrying
+    # one could look correct while failing the judge's plain-text
+    # gate or rendering differently from what was reviewed.
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in line):
+        raise ValueError("entry must not contain control characters")
     # Length is the last check: a line can be non-empty and single
     # yet still fall outside the gate on size alone.
     if not MIN_CHARS <= len(line) <= MAX_CHARS:
@@ -65,14 +71,22 @@ def validate_line(line):
         )
 
 
-def main():
+def main() -> None:
+    """Validate the line, then write it atomically to the output path.
+
+    The entry is first written to a sibling temp file and then
+    moved over the target with os.replace(), so a crash mid-write
+    can never leave a truncated entry.txt for the judge to read.
+    """
     validate_line(LINE)
     out = os.environ.get("ENTRY_OUT", "/output/entry.txt")
     parent = os.path.dirname(out)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    with open(out, "w", encoding="utf-8") as f:
+    tmp = out + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
         f.write(LINE + "\n")
+    os.replace(tmp, out)
 
 
 if __name__ == "__main__":
